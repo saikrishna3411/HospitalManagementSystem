@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Git Interview Guide</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #64748b;
+      --orange: #f05133;
+      --orange-dark: #d93d20;
+      --cream: #fffaf5;
+      --card: #ffffff;
+      --line: #eadfd5;
+      --navy: #1d2a44;
+      --success: #16a34a;
+      --shadow: 0 18px 50px rgba(53, 39, 27, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 8%, rgba(240, 81, 51, 0.10), transparent 20rem),
+        linear-gradient(180deg, var(--cream) 0, #f8fafc 38rem);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      padding: 0 max(24px, calc((100vw - 1180px) / 2));
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid rgba(234, 223, 213, 0.85);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      color: white;
+      background: var(--orange);
+      font-size: 21px;
+      font-weight: 900;
+      transform: rotate(-3deg);
+    }
+
+    nav { display: flex; gap: 24px; }
+    nav a {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    nav a:hover { color: var(--orange); }
+
+    .hero {
+      max-width: 1180px;
+      min-height: 420px;
+      margin: 0 auto;
+      padding: 74px 24px 54px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 54px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      color: var(--orange-dark);
+      background: #fff0ea;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      max-width: 680px;
+      margin: 0 0 18px;
+      font-size: clamp(44px, 7vw, 72px);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    h1 span { color: var(--orange); }
+
+    .hero p {
+      max-width: 610px;
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.72;
+    }
+
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: white;
+      font-weight: 800;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+
+    .button.primary {
+      border-color: var(--orange);
+      color: white;
+      background: var(--orange);
+      box-shadow: 0 10px 24px rgba(240, 81, 51, 0.22);
+    }
+
+    .button:hover { transform: translateY(-2px); }
+    .button.primary:hover { background: var(--orange-dark); }
+
+    .terminal {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #2c3853;
+      border-radius: 18px;
+      background: var(--navy);
+      box-shadow: var(--shadow);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      height: 48px;
+      padding: 0 16px;
+      border-bottom: 1px solid #34415e;
+    }
+
+    .dots { display: flex; gap: 7px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.red { background: #ff665a; }
+    .dot.yellow { background: #ffbd44; }
+    .dot.green { background: #28c840; }
+
+    .terminal-title {
+      margin-left: 14px;
+      color: #9cabc5;
+      font: 12px ui-monospace, monospace;
+    }
+
+    pre {
+      margin: 0;
+      padding: 24px;
+      color: #dfe7f5;
+      font: 14px/1.85 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre-wrap;
+    }
+    .prompt { color: #ff8067; }
+    .command { color: #91d6a5; }
+    .comment { color: #7f90ae; }
+
+    main { padding: 34px 24px 80px; }
+    .section {
+      max-width: 1180px;
+      margin: 0 auto 70px;
+      scroll-margin-top: 92px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .section-heading h2 {
+      margin: 4px 0 0;
+      font-size: clamp(30px, 4vw, 42px);
+      letter-spacing: -0.04em;
+    }
+
+    .kicker {
+      color: var(--orange);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      min-height: 190px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: 0 8px 30px rgba(53, 39, 27, 0.05);
+    }
+
+    .card-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      color: var(--orange);
+      background: #fff0ea;
+      font-size: 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 9px;
+      font-size: 18px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .accordion {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+    }
+
+    .question {
+      border-bottom: 1px solid var(--line);
+    }
+    .question:last-child { border-bottom: 0; }
+
+    .question button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 22px;
+      border: 0;
+      color: var(--ink);
+      background: white;
+      font: inherit;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .question button:hover { background: #fffaf7; }
+    .question button span:last-child {
+      color: var(--orange);
+      font-size: 22px;
+      transition: transform 0.2s ease;
+    }
+    .question.open button span:last-child { transform: rotate(45deg); }
+
+    .answer {
+      display: none;
+      padding: 0 22px 20px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .question.open .answer { display: block; }
+
+    .answer code {
+      display: inline-block;
+      margin: 8px 4px 0 0;
+      padding: 5px 8px;
+      border-radius: 6px;
+      color: #b93a21;
+      background: #fff0ea;
+      font: 13px ui-monospace, monospace;
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .step {
+      position: relative;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+
+    .step-number {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 14px;
+      border-radius: 50%;
+      color: white;
+      background: var(--navy);
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .step h3 { margin: 0 0 8px; font-size: 16px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+    .cta {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 38px;
+      border-radius: 18px;
+      color: white;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .cta h2 { margin: 0 0 6px; }
+    .cta p { margin: 0; color: #b9c4d8; }
+    .cta .button { flex: 0 0 auto; }
+
+    footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 24px 40px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      nav { display: none; }
+      .hero { grid-template-columns: 1fr; padding-top: 52px; }
+      .terminal { max-width: 650px; }
+      .card-grid { grid-template-columns: 1fr 1fr; }
+      .workflow { grid-template-columns: 1fr 1fr; }
+      .step:last-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { height: 62px; }
+      .hero { padding: 42px 18px 38px; }
+      h1 { font-size: 44px; }
+      .hero p { font-size: 16px; }
+      main { padding: 24px 18px 60px; }
+      .card-grid, .workflow { grid-template-columns: 1fr; }
+      .step:last-child { grid-column: auto; }
+      .section { margin-bottom: 50px; }
+      .cta { align-items: flex-start; flex-direction: column; padding: 28px; }
+      pre { font-size: 12px; padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Git Guide home">
+      <span class="brand-mark">G</span>
+      Git Interview Guide
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#overview">Overview</a>
+      <a href="#uses">Uses</a>
+      <a href="#questions">Questions</a>
+      <a href="#workflow">Workflow</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="top">
+    <div>
+      <div class="eyebrow">Developer essentials</div>
+      <h1>Master <span>Git</span> interviews.</h1>
+      <p>A clear guide to Git concepts, practical uses, benefits, core commands, and the questions interviewers ask most often.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#questions">Start learning</a>
+        <a class="button" href="#workflow">View workflow</a>
+      </div>
+    </div>
+
+    <div class="terminal" aria-label="Git commands example">
+      <div class="terminal-bar">
+        <div class="dots" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <span class="terminal-title">git-project ~ terminal</span>
+      </div>
+      <pre><span class="prompt">$</span> <span class="command">git status</span>
+<span class="comment"># working tree status</span>
+<span class="prompt">$</span> <span class="command">git switch -c feature/login</span>
+<span class="prompt">$</span> <span class="command">git add .</span>
+<span class="prompt">$</span> <span class="command">git commit -m "Add login feature"</span>
+<span class="prompt">$</span> <span class="command">git push origin feature/login</span></pre>
+    </div>
+  </section>
+
+  <main>
+    <section class="section" id="overview">
+      <div class="section-heading">
+        <div>
+          <span class="kicker">01 / Overview</span>
+          <h2>What is Git?</h2>
+        </div>
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <div class="card-icon">01</div>
+          <h3>Version Control</h3>
+          <p>Git tracks changes to files over time so teams can inspect history and return to a stable version.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">02</div>
+          <h3>Distributed System</h3>
+          <p>Every developer has a complete local repository, including history, branches, and tags.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">03</div>
+          <h3>Branch &amp; Merge</h3>
+          <p>Branches isolate work, while merging combines completed changes without rewriting the main history.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="uses">
+      <div class="section-heading">
+        <div>
+          <span class="kicker">02 / Uses &amp; advantages</span>
+          <h2>Why teams use Git</h2>
+        </div>
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <div class="card-icon">↔</div>
+          <h3>Team Collaboration</h3>
+          <p>Multiple developers can work independently and combine changes through branches and pull requests.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">↶</div>
+          <h3>Safe Rollbacks</h3>
+          <p>Commits provide checkpoints, making it possible to find and recover from faulty changes.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">◇</div>
+          <h3>Fast &amp; Offline</h3>
+          <p>Most operations run locally and are fast. Developers can commit and inspect history without a network.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">✓</div>
+          <h3>Change Traceability</h3>
+          <p>Logs show who changed what, why it changed, and which commit introduced a feature or fix.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">◆</div>
+          <h3>Code Review</h3>
+          <p>Pull or merge requests provide a place to review diffs, discuss code, and enforce quality checks.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">⚡</div>
+          <h3>Parallel Delivery</h3>
+          <p>Feature, release, and hotfix branches allow several streams of work to progress safely.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="questions">
+      <div class="section-heading">
+        <div>
+          <span class="kicker">03 / Interview practice</span>
+          <h2>Common Git questions</h2>
+        </div>
+      </div>
+      <div class="accordion">
+        <div class="question">
+          <button type="button" aria-expanded="false">
+            <span>What is the difference between Git and GitHub?</span><span>+</span>
+          </button>
+          <div class="answer">Git is the distributed version-control tool. GitHub is a cloud platform that hosts Git repositories and adds collaboration features such as pull requests, issues, reviews, and actions.</div>
+        </div>
+        <div class="question">
+          <button type="button" aria-expanded="false">
+            <span>What is the difference between merge and rebase?</span><span>+</span>
+          </button>
+          <div class="answer"><strong>Merge</strong> creates a merge commit and preserves branch history. <strong>Rebase</strong> reapplies commits on top of another branch to create a linear history. Never rebase commits that others already share publicly.</div>
+        </div>
+        <div class="question">
+          <button type="button" aria-expanded="false">
+            <span>How do you undo an accidental commit?</span><span>+</span>
+          </button>
+          <div class="answer">Use <code>git revert &lt;commit&gt;</code> to safely add an undo commit on shared branches. Use <code>git reset</code> only on private history, choosing soft, mixed, or hard based on whether local changes should be retained.</div>
+        </div>
+        <div class="question">
+          <button type="button" aria-expanded="false">
+            <span>What happens during a merge conflict?</span><span>+</span>
+          </button>
+          <div class="answer">Git cannot automatically decide which changes to keep when both branches edit the same lines. You edit conflict markers, verify the result, stage the resolved files, and complete the merge or rebase.</div>
+        </div>
+        <div class="question">
+          <button type="button" aria-expanded="false">
+            <span>What is a Git stash?</span><span>+</span>
+          </button>
+          <div class="answer">A stash temporarily saves uncommitted tracked changes so you can switch tasks or branches safely. Restore it later with <code>git stash pop</code> or <code>git stash apply</code>.</div>
+        </div>
+        <div class="question">
+          <button type="button" aria-expanded="false">
+            <span>What is HEAD in Git?</span><span>+</span>
+          </button>
+          <div class="answer">HEAD is a pointer to the currently checked-out commit or branch. It usually points to the tip of the active branch and moves forward as new commits are created.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workflow">
+      <div class="section-heading">
+        <div>
+          <span class="kicker">04 / Workflow</span>
+          <h2>The basic Git flow</h2>
+        </div>
+      </div>
+      <div class="workflow">
+        <article class="step">
+          <span class="step-number">1</span>
+          <h3>Clone</h3>
+          <p><code>git clone</code> downloads a repository and its history.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">2</span>
+          <h3>Branch</h3>
+          <p>Create isolated work with <code>git switch -c</code>.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">3</span>
+          <h3>Change</h3>
+          <p>Edit files and stage selected changes with <code>git add</code>.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">4</span>
+          <h3>Commit</h3>
+          <p>Save a meaningful checkpoint with <code>git commit</code>.</p>
+        </article>
+        <article class="step">
+          <span class="step-number">5</span>
+          <h3>Share</h3>
+          <p>Push the branch and open a pull request for review.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta" aria-label="Interview tip">
+      <div>
+        <h2>Interview tip</h2>
+        <p>Be ready to explain when you would merge, rebase, reset, revert, or stash.</p>
+      </div>
+      <a class="button primary" href="#top">Back to top</a>
+    </section>
+  </main>
+
+  <footer>Git Interview Guide · Built for fast revision</footer>
+
+  <script>
+    document.querySelectorAll(".question button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const item = button.closest(".question");
+        const isOpen = item.classList.toggle("open");
+        button.setAttribute("aria-expanded", String(isOpen));
+      });
+    });
+  </script>
+</body>
+</html>
